@@ -672,6 +672,11 @@
       var button = item.querySelector(':scope > button');
       if (!button || !once(item, 'fxFaq')) return;
       button.addEventListener('click', function () {
+        var holder = item.closest('.faq__list');
+        if (holder && holder.hasAttribute('data-multiple')) {
+          item.classList.toggle('is-open');
+          return;
+        }
         var wasOpen = item.classList.contains('is-open');
         items.forEach(function (other) { other.classList.remove('is-open'); });
         if (!wasOpen) item.classList.add('is-open');
@@ -749,7 +754,9 @@
     warehouse: 'Склад',
     cargo: 'Тип грузоместа',
     quantity: 'Количество',
-    total: 'Сумма расчета'
+    total: 'Сумма расчета',
+    page_url: 'Адрес страницы',
+    article_title: 'Название статьи'
   };
 
   var FIELD_ALIASES = {
@@ -1264,6 +1271,94 @@
     if (empty) empty.hidden = false;
   }
 
+  // Блог: оглавление статьи, подсветка текущего раздела, мобильный аккордеон,
+  // время чтения и передача адреса/заголовка статьи в форму заявки.
+  function initBlogArticle(root) {
+    var layout = root.querySelector('.article-layout');
+    var prose = layout && layout.querySelector('.article-prose');
+    if (layout && prose && once(layout, 'fxArticle')) {
+      var headings = list(layout, '.article-prose h2[id], .article-prose h3[id], .article-faq h2[id]').filter(function (el) {
+        return !el.closest('.article-cta-inline, .about-author, #cta, .blog-also');
+      });
+      var desktopToc = layout.querySelector('.article-toc');
+      var desktopList = layout.querySelector('#articleTocList');
+      var mobileToc = layout.querySelector('#articleTocMobile');
+      var mobileBtn = layout.querySelector('#articleTocMobileBtn');
+      var mobileBody = layout.querySelector('#articleTocMobileBody');
+
+      if (headings.length < 3) {
+        if (desktopToc) desktopToc.hidden = true;
+        if (mobileToc) mobileToc.hidden = true;
+        layout.classList.add('article-layout--no-toc');
+      } else {
+        var html = headings.map(function (h) {
+          var cls = h.tagName === 'H3' ? ' class="article-toc__lvl3"' : '';
+          return '<a href="#' + h.id + '"' + cls + '>' + h.textContent.trim() + '</a>';
+        }).join('');
+        if (desktopList) desktopList.innerHTML = html;
+        if (mobileBody) mobileBody.innerHTML = html;
+
+        var desktopLinks = desktopList ? list(desktopList, 'a') : [];
+        var syncToc = function () {
+          var pos = window.scrollY + 140;
+          var current = headings[0];
+          headings.forEach(function (el) {
+            if (el.getBoundingClientRect().top + window.scrollY <= pos) current = el;
+          });
+          desktopLinks.forEach(function (a) {
+            var active = Boolean(current && a.getAttribute('href') === '#' + current.id);
+            a.classList.toggle('is-active', active);
+            if (active) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+          });
+        };
+        window.addEventListener('scroll', syncToc, { passive: true });
+        syncToc();
+
+        if (mobileBtn && mobileToc) {
+          mobileBtn.addEventListener('click', function () {
+            var open = mobileToc.classList.toggle('is-open');
+            mobileBtn.setAttribute('aria-expanded', String(open));
+          });
+        }
+        if (mobileBody && mobileToc) {
+          mobileBody.addEventListener('click', function (event) {
+            if (!event.target.closest('a')) return;
+            mobileToc.classList.remove('is-open');
+            if (mobileBtn) mobileBtn.setAttribute('aria-expanded', 'false');
+          });
+        }
+      }
+
+      var readingEl = document.querySelector('[data-reading-time]');
+      if (readingEl) {
+        var clone = prose.cloneNode(true);
+        list(clone, '.article-cta-inline, .article-toc-mobile').forEach(function (n) { n.remove(); });
+        var faqNode = layout.querySelector('.article-faq');
+        var chars = (clone.textContent + ' ' + (faqNode ? faqNode.textContent : '')).replace(/\s+/g, ' ').trim().length;
+        var mins = Math.max(1, Math.round(chars / 1500));
+        var mod10 = mins % 10;
+        var mod100 = mins % 100;
+        var word = (mod10 === 1 && mod100 !== 11) ? 'минута' : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) ? 'минуты' : 'минут';
+        readingEl.textContent = mins + ' ' + word + ' чтения';
+      }
+    }
+
+    var h1 = document.querySelector('h1');
+    var pageTitle = h1 ? h1.textContent.trim() : '';
+    list(root, 'form input[name="article_title"]').forEach(function (input) {
+      if (pageTitle) input.value = pageTitle;
+    });
+    list(root, 'form input[name="page_url"]').forEach(function (input) {
+      if (/^https?:/.test(location.href)) input.value = location.href;
+    });
+  }
+
+  function initAuthorPosts(root) {
+    var section = root.querySelector('.author-posts');
+    if (section && !section.querySelector('.blog-card')) section.hidden = true;
+  }
+
   // Слушаем на документе, в фазе перехвата. Вешать обработчик на каждую форму
   // нельзя: Тильда дорисовывает содержимое блоков уже после запуска рантайма,
   // и форма, появившаяся позже, осталась бы без обработчика — а значит
@@ -1294,6 +1389,8 @@
     initFlow(root);
     initWidgets(root);
     initJobs(root);
+    initBlogArticle(root);
+    initAuthorPosts(root);
   }
 
   var delegationReady = false;

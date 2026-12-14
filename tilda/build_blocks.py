@@ -65,6 +65,9 @@ PAGES = {
     "uslugi-3pl": "Услуги 3PL оператора",
     "pechat-etiketok": "Печать этикеток для маркетплейсов",
     "lamoda": "Фулфилмент для Lamoda",
+    "blog": "Блог",
+    "blog-article": "Статья блога (шаблон)",
+    "egor-eremeycev": "Эксперт — Егор Еремейцев",
 }
 
 # Адреса страниц в Тильде — подставляются вместо ссылок на .html файлы.
@@ -97,6 +100,9 @@ PAGE_URLS = {
     "uslugi-3pl.html": "/uslugi-3pl-operatora/",
     "pechat-etiketok.html": "/pechat-etiketok-dlya-marketplejsov/",
     "lamoda.html": "/fulfilment-dlya-lamoda/",
+    "blog.html": "/blog/",
+    "blog-article.html": "/blog/fbs-wildberries/",
+    "egor-eremeycev.html": "/about/egor-eremeycev/",
 }
 
 # 3.4 — порог появления кнопки «Наверх», px. Уезжает в data-атрибут блока шапки.
@@ -129,6 +135,9 @@ BACK_TO_TOP = {
     "uslugi-3pl": 600,
     "pechat-etiketok": 600,
     "lamoda": 600,
+    "blog": 600,
+    "blog-article": 600,
+    "egor-eremeycev": 600,
 }
 
 # Блоки, которые в Тильде собираются, но остаются скрытыми: контент ещё не
@@ -198,6 +207,7 @@ PRICE_FILE = "assets/docs/Fulfil_pro_Прайс_на_услуги_2026_фина�
 STATE_CLASSES = {
     "is-active", "is-open", "is-visible", "is-passed", "is-done",
     "is-hidden", "selected", "fx-block", "fx-toast", "fx-back-to-top",
+    "article-layout--no-toc",
 }
 
 # Эти элементы живут в <body>, а не внутри блока: рантайм создаёт их сам,
@@ -212,7 +222,13 @@ INLINE_RASTER = {"fulfil-logo.png"}
 
 # Эти файлы нужны именно как fallback для браузеров без WebP, поэтому их нельзя
 # автоматически перекодировать обратно в WebP при подготовке загрузок.
-PRESERVE_UPLOAD_FORMAT = {"gallery-02-packaging.jpg"}
+PRESERVE_UPLOAD_FORMAT = {
+    "gallery-02-packaging.jpg",
+    "blog-fbs-wildberries.jpg",
+    "blog-chto-takoe-fulfilment.jpg",
+    "blog-fbo-i-fbs.jpg",
+    "blog-logistika-wildberries.jpg",
+}
 
 # Точечное качество webp для конкретных фото — по умолчанию 78 (см. encode_webp).
 # Ниже — фото первого экрана главной: заметно тяжелее среднего блока, поэтому
@@ -563,6 +579,15 @@ SLUG_TITLES = {
     "includes": "Что входит",
     "labels": "Виды этикеток",
     "prep": "Подготовка товара",
+    "blog-hero": "Шапка блога",
+    "blog-feed": "Список статей",
+    "article-hero": "Шапка статьи и обложка",
+    "article-body": "Текст статьи, FAQ и об авторе",
+    "blog-also": "Читайте также",
+    "author-hero": "Визитка эксперта",
+    "author-bio": "Опыт и подход",
+    "author-skills": "Компетенции",
+    "author-posts": "Статьи автора",
 }
 
 

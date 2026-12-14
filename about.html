@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=64" />
+    <link rel="stylesheet" href="styles.css?v=65" />
   </head>
   <body>
     <header class="site-header">
@@ -55,6 +55,7 @@
         </div>
         <a href="index.html#marketplaces">Маркетплейсы</a>
         <a href="tarify.html">Тарифы</a>
+        <a href="blog.html">Блог</a>
         <div class="main-nav__group">
           <button class="main-nav__toggle" type="button" aria-expanded="false">Компания <i aria-hidden="true">▾</i></button>
           <div class="main-nav__sub main-nav__sub--narrow">
@@ -169,7 +170,11 @@
             <!-- Слоты под фото сотрудников: вместо div.team__photo ставится
                  <img class="team__photo" src="assets/team-....jpg" alt="Имя, должность" loading="lazy" decoding="async">. Пропорция 4:5, object-fit: cover.
                  Имя добавляется строкой <p class="team__name">Имя Фамилия</p> сразу после фото — сетка карточки не меняется. -->
-            <article><div class="team__photo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.4 20.4c.7-4 3.8-6 7.6-6s6.9 2 7.6 6"/></svg><span>Фото</span></div><div class="h3">Руководитель операций</div><ul class="team__duties"><li>Мощности</li><li>Новые потоки</li><li>Сроки обработки</li></ul></article>
+            <article>
+              <a class="team__photo-link" href="egor-eremeycev.html" aria-label="Егор Еремейцев — страница эксперта"><div class="team__photo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.4 20.4c.7-4 3.8-6 7.6-6s6.9 2 7.6 6"/></svg><span>Фото</span></div></a>
+              <div class="h3"><a class="team__name-link" href="egor-eremeycev.html">Егор Еремейцев</a><small class="team__position">Директор Fulfil.pro</small></div>
+              <ul class="team__duties"><li>Операции склада</li><li>Мощности</li><li>Сроки обработки</li></ul>
+            </article>
             <article><div class="team__photo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.4 20.4c.7-4 3.8-6 7.6-6s6.9 2 7.6 6"/></svg><span>Фото</span></div><div class="h3">Руководитель клиентского сервиса</div><ul class="team__duties"><li>Заявки</li><li>Приоритеты</li><li>SLA</li><li>Решение вопросов</li></ul></article>
             <article><div class="team__photo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.4 20.4c.7-4 3.8-6 7.6-6s6.9 2 7.6 6"/></svg><span>Фото</span></div><div class="h3">Руководитель интеграций и WMS</div><ul class="team__duties"><li>Подключение систем</li><li>Обмен данными</li><li>Отчетность</li></ul></article>
             <article><div class="team__photo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.4 20.4c.7-4 3.8-6 7.6-6s6.9 2 7.6 6"/></svg><span>Фото</span></div><div class="h3">Старший менеджер склада</div><ul class="team__duties"><li>Приемка</li><li>Комплектация</li><li>Контроль качества упаковки</li></ul></article>
@@ -315,6 +320,7 @@
           <span class="footer__title">Компания</span>
           <ul>
             <li><a href="about.html" aria-current="page">О компании</a></li>
+            <li><a href="blog.html">Блог</a></li>
             <li><a href="contacts.html">Контакты</a></li>
             <li><a href="otzyvy.html">Отзывы</a></li>
             <li><a href="vakansii.html">Вакансии</a></li>
@@ -414,6 +420,6 @@
     </script>
 
     <script src="forms.js?v=1"></script>
-    <script src="script.js?v=17"></script>
+    <script src="script.js?v=18"></script>
   </body>
 </html>

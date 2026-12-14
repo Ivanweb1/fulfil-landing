@@ -452,3 +452,89 @@ document.addEventListener('click', (event) => {
   }
   if (event.target.closest('[data-lightbox-close]') || event.target === lightbox) lightbox?.close();
 });
+
+/* Блог: автоматическое оглавление статьи (H2/H3 основного текста + заголовок FAQ),
+   подсветка текущего раздела, мобильное сворачивание, время чтения и метаданные формы. */
+(() => {
+  const layout = document.querySelector('.article-layout');
+  const prose = document.querySelector('.article-prose');
+  if (layout && prose) {
+    const headings = [...layout.querySelectorAll('.article-prose h2[id], .article-prose h3[id], .article-faq h2[id]')]
+      .filter((el) => !el.closest('.article-cta-inline, .about-author, #cta, .blog-also'));
+    const desktopToc = layout.querySelector('.article-toc');
+    const desktopList = layout.querySelector('#articleTocList');
+    const mobileToc = layout.querySelector('#articleTocMobile');
+    const mobileBtn = layout.querySelector('#articleTocMobileBtn');
+    const mobileBody = layout.querySelector('#articleTocMobileBody');
+
+    if (headings.length < 3) {
+      if (desktopToc) desktopToc.hidden = true;
+      if (mobileToc) mobileToc.hidden = true;
+      layout.classList.add('article-layout--no-toc');
+    } else {
+      const renderLinks = (container) => {
+        if (!container) return;
+        container.innerHTML = headings.map((h) => {
+          const cls = h.tagName === 'H3' ? ' class="article-toc__lvl3"' : '';
+          return `<a href="#${h.id}"${cls}>${h.textContent.trim()}</a>`;
+        }).join('');
+      };
+      renderLinks(desktopList);
+      renderLinks(mobileBody);
+
+      const desktopLinks = desktopList ? [...desktopList.querySelectorAll('a')] : [];
+      const syncToc = () => {
+        const pos = window.scrollY + 140;
+        let current = headings[0];
+        headings.forEach((el) => {
+          if (el.getBoundingClientRect().top + window.scrollY <= pos) current = el;
+        });
+        desktopLinks.forEach((a) => {
+          const active = Boolean(current && a.getAttribute('href') === `#${current.id}`);
+          a.classList.toggle('is-active', active);
+          if (active) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      };
+      window.addEventListener('scroll', syncToc, { passive: true });
+      syncToc();
+
+      mobileBtn?.addEventListener('click', () => {
+        const open = mobileToc.classList.toggle('is-open');
+        mobileBtn.setAttribute('aria-expanded', String(open));
+      });
+      mobileBody?.addEventListener('click', (event) => {
+        if (!event.target.closest('a')) return;
+        mobileToc.classList.remove('is-open');
+        mobileBtn?.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    const readingEl = document.querySelector('[data-reading-time]');
+    if (readingEl) {
+      const clone = prose.cloneNode(true);
+      clone.querySelectorAll('.article-cta-inline, .article-toc-mobile').forEach((n) => n.remove());
+      const faqText = layout.querySelector('.article-faq')?.textContent || '';
+      const chars = (clone.textContent + ' ' + faqText).replace(/\s+/g, ' ').trim().length;
+      const mins = Math.max(1, Math.round(chars / 1500));
+      const mod10 = mins % 10;
+      const mod100 = mins % 100;
+      const word = (mod10 === 1 && mod100 !== 11) ? 'минута' : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) ? 'минуты' : 'минут';
+      readingEl.textContent = `${mins} ${word} чтения`;
+    }
+
+    const pageTitle = document.querySelector('h1')?.textContent.trim();
+    document.querySelectorAll('form input[name="article_title"]').forEach((input) => {
+      if (pageTitle) input.value = pageTitle;
+    });
+    document.querySelectorAll('form input[name="page_url"]').forEach((input) => {
+      if (/^https?:/.test(window.location.href)) input.value = window.location.href;
+    });
+  }
+
+  /* Страница эксперта: если статей автора нет, блок «Статьи автора» скрывается целиком. */
+  const authorPosts = document.querySelector('.author-posts');
+  if (authorPosts && !authorPosts.querySelector('.blog-card')) {
+    authorPosts.hidden = true;
+  }
+})();
