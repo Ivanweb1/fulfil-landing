@@ -31,3 +31,6 @@ assets/warehouse.webp
 
 # Прайс-лист: живёт в Google Drive и в Тильде, в репозитории не нужен.
 assets/docs/
+
+# Исходники обложек блога (PNG до сжатия в webp/jpg)
+assets/blog-raw/

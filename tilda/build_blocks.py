@@ -224,10 +224,16 @@ INLINE_RASTER = {"fulfil-logo.png"}
 # автоматически перекодировать обратно в WebP при подготовке загрузок.
 PRESERVE_UPLOAD_FORMAT = {
     "gallery-02-packaging.jpg",
-    "blog-fbs-wildberries.jpg",
+    "blog-3pl-operator.jpg",
+    "blog-barkod-wildberries.jpg",
     "blog-chto-takoe-fulfilment.jpg",
     "blog-fbo-i-fbs.jpg",
+    "blog-fbs-wildberries.jpg",
+    "blog-kgt-na-marketpleysah.jpg",
+    "blog-klastery-ozon.jpg",
+    "blog-komissii-ozon.jpg",
     "blog-logistika-wildberries.jpg",
+    "blog-sklady-wildberries.jpg",
 }
 
 # Точечное качество webp для конкретных фото — по умолчанию 78 (см. encode_webp).
