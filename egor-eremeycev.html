@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=65" />
+    <link rel="stylesheet" href="styles.css?v=68" />
   </head>
   <body>
     <header class="site-header">
@@ -121,13 +121,9 @@
 
           <div class="author-hero__grid">
             <!-- Реальное фото 1:1 (от 600 × 600 px, webp + jpg) предоставляет клиент — то же, что в блоке «Команда» на /about/.
-                 Заменить div.author-hero__photo на:
-                 <div class="author-hero__photo"><picture><source srcset="assets/egor-eremeycev.webp" type="image/webp" /><img src="assets/egor-eremeycev.jpg" width="600" height="600" alt="Егор Еремейцев, директор Fulfil.pro" fetchpriority="high" decoding="async" /></picture></div> -->
-            <div class="author-hero__photo">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="3.9"/><path d="M4.4 20.4c.7-4 3.8-6 7.6-6s6.9 2 7.6 6"/></svg>
-              <span>Фото 600 × 600</span>
-              <small>предоставляет клиент</small>
-            </div>
+                 Заменить монограмму внутри div.author-hero__photo на:
+                 <picture><source srcset="assets/egor-eremeycev.webp" type="image/webp" /><img src="assets/egor-eremeycev.jpg" width="600" height="600" alt="Егор Еремейцев, директор Fulfil.pro" fetchpriority="high" decoding="async" /></picture> -->
+            <div class="author-hero__photo" aria-label="Егор Еремейцев">ЕЕ</div>
 
             <div class="author-hero__info">
               <h1 id="hero-title">Егор Еремейцев</h1>
