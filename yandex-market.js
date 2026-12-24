@@ -10,15 +10,44 @@ function showYandexToast(message, isError = false) {
   yandexToastTimer = window.setTimeout(() => yandexToast.classList.remove('is-visible'), 5600);
 }
 
-function phoneDigits(value) {
-  return String(value || '').replace(/\D/g, '').replace(/^[78]/, '').slice(0, 10);
+function parseYandexPhone(value, isDeleting = false) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return { kind: 'empty', digits: '' };
+  if (trimmed === '+') return { kind: isDeleting ? 'empty' : 'plus', digits: '' };
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return { kind: 'empty', digits: '' };
+
+  if (trimmed.startsWith('+7')) {
+    let rest = digits.slice(1);
+    if (!trimmed.startsWith('+7 (') && rest.length >= 11 && (rest[0] === '7' || rest[0] === '8')) {
+      rest = rest.slice(1);
+    }
+    if (!rest) return { kind: isDeleting ? 'empty' : 'prefix', digits: '' };
+    return { kind: 'number', digits: rest.slice(0, 10) };
+  }
+
+  if (digits === '7' || digits === '8') {
+    return { kind: isDeleting ? 'empty' : 'prefix', digits: '' };
+  }
+
+  if (digits.length >= 11 && (digits[0] === '7' || digits[0] === '8')) {
+    return { kind: 'number', digits: digits.slice(1, 11) };
+  }
+
+  return { kind: 'number', digits: digits.slice(0, 10) };
 }
 
-function formatYandexPhone(value) {
-  const digits = phoneDigits(value);
-  if (!digits) return '';
-  let result = '+7';
-  if (digits.length > 0) result += ` (${digits.slice(0, 3)}`;
+function phoneDigits(value) {
+  return parseYandexPhone(value).digits;
+}
+
+function formatYandexPhone(value, isDeleting = false) {
+  const parsed = parseYandexPhone(value, isDeleting);
+  if (parsed.kind === 'empty') return '';
+  if (parsed.kind === 'plus') return '+';
+  if (parsed.kind === 'prefix') return '+7 ';
+  const digits = parsed.digits;
+  let result = `+7 (${digits.slice(0, 3)}`;
   if (digits.length >= 4) result += `) ${digits.slice(3, 6)}`;
   if (digits.length >= 7) result += `-${digits.slice(6, 8)}`;
   if (digits.length >= 9) result += `-${digits.slice(8, 10)}`;
@@ -28,7 +57,14 @@ function formatYandexPhone(value) {
 document.addEventListener('input', (event) => {
   const input = event.target;
   if (!input.matches('input[type="tel"], input[inputmode="tel"]') || input.dataset.raw === 'true') return;
-  input.value = formatYandexPhone(input.value);
+  const isDeleting = Boolean(event.inputType && event.inputType.startsWith('delete'));
+  input.value = formatYandexPhone(input.value, isDeleting);
+});
+
+document.addEventListener('focusout', (event) => {
+  const input = event.target;
+  if (!input.matches('input[type="tel"], input[inputmode="tel"]') || input.dataset.raw === 'true') return;
+  if (!phoneDigits(input.value)) input.value = '';
 });
 
 function hiddenField(form, name, value) {

@@ -20,6 +20,7 @@ import io
 import json
 import sys
 from html import unescape as html_unescape
+from html.parser import HTMLParser
 import re
 import shutil
 import subprocess
@@ -224,6 +225,7 @@ INLINE_RASTER = {"fulfil-logo.png"}
 # автоматически перекодировать обратно в WebP при подготовке загрузок.
 PRESERVE_UPLOAD_FORMAT = {
     "gallery-02-packaging.jpg",
+    "egor-eremeycev.jpg",
     "blog-3pl-operator.jpg",
     "blog-barkod-wildberries.jpg",
     "blog-chto-takoe-fulfilment.jpg",
@@ -1418,6 +1420,119 @@ def write_manifest(pages: dict[str, list[Block]]) -> None:
     (OUT / "MANIFEST.md").write_text("\n".join(lines), encoding="utf-8")
 
 
+class _ArticleTextExtractor(HTMLParser):
+    """Извлекает текст статьи по тому же правилу, что script.js и fx-runtime.js:
+    .article-prose (без .article-cta-inline и .article-toc-mobile) + .article-faq."""
+
+    VOID_TAGS = {
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr",
+    }
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.prose_parts: list[str] = []
+        self.faq_parts: list[str] = []
+        self._stack: list[tuple[str, bool, bool, bool]] = []
+
+    def _active(self) -> tuple[bool, bool, bool]:
+        in_prose = any(item[1] for item in self._stack)
+        in_faq = any(item[2] for item in self._stack)
+        excluded = any(item[3] for item in self._stack)
+        return in_prose, in_faq, excluded
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        classes = set((attr_map.get("class") or "").split())
+        is_prose = "article-prose" in classes
+        is_faq = "article-faq" in classes
+        is_excluded = bool(classes & {"article-cta-inline", "article-toc-mobile"}) or tag in {"script", "style"}
+        if tag not in self.VOID_TAGS:
+            self._stack.append((tag, is_prose, is_faq, is_excluded))
+
+    def handle_endtag(self, tag: str) -> None:
+        for idx in range(len(self._stack) - 1, -1, -1):
+            if self._stack[idx][0] == tag:
+                del self._stack[idx:]
+                break
+
+    def handle_data(self, data: str) -> None:
+        in_prose, in_faq, excluded = self._active()
+        if excluded:
+            return
+        if in_prose:
+            self.prose_parts.append(data)
+        elif in_faq:
+            self.faq_parts.append(data)
+
+
+def format_reading_time(chars: int) -> str:
+    # Совпадает с Math.max(1, Math.round(chars / 1500)) в JS (округление .5 вверх).
+    mins = max(1, int(chars / 1500 + 0.5))
+    mod10 = mins % 10
+    mod100 = mins % 100
+    if mod10 == 1 and mod100 != 11:
+        word = "минута"
+    elif 2 <= mod10 <= 4 and not (12 <= mod100 <= 14):
+        word = "минуты"
+    else:
+        word = "минут"
+    return f"{mins} {word} чтения"
+
+
+def compute_article_reading_time(html_text: str) -> str | None:
+    if "article-prose" not in html_text:
+        return None
+    parser = _ArticleTextExtractor()
+    parser.feed(html_text)
+    parser.close()
+    combined = re.sub(r"\s+", " ", "".join(parser.prose_parts) + " " + "".join(parser.faq_parts)).strip()
+    if not combined:
+        return None
+    return format_reading_time(len(combined))
+
+
+def sync_reading_times() -> None:
+    """Синхронизирует время чтения в исходных HTML: статья → главная блога / страница автора."""
+    article_times: dict[str, str] = {}
+    for page in PAGES:
+        path = ROOT / f"{page}.html"
+        if not path.exists():
+            continue
+        source = path.read_text(encoding="utf-8")
+        label = compute_article_reading_time(source)
+        if not label:
+            continue
+        article_times[f"{page}.html"] = label
+        updated = re.sub(
+            r'(<span\b[^>]*\bdata-reading-time\b[^>]*>)(.*?)(</span>)',
+            rf"\g<1>{label}\g<3>",
+            source,
+            flags=re.S,
+        )
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+
+    if not article_times:
+        return
+
+    for page in PAGES:
+        path = ROOT / f"{page}.html"
+        if not path.exists():
+            continue
+        source = path.read_text(encoding="utf-8")
+        updated = source
+        for article_file, label in article_times.items():
+            updated = re.sub(
+                rf'(<span\b[^>]*\bdata-reading-time-for="{re.escape(article_file)}"[^>]*>)(.*?)(</span>)',
+                rf"\g<1>{label}\g<3>",
+                updated,
+                flags=re.S,
+            )
+        if updated != source:
+            path.write_text(updated, encoding="utf-8")
+
+
 def main() -> None:
     # Консоль Windows по умолчанию не в UTF-8, и сборка падала на последней строке.
     for stream in (sys.stdout, sys.stderr):
@@ -1447,6 +1562,8 @@ def main() -> None:
         ASSETS_BASE += "/"
     STANDALONE = arguments.standalone
     STYLES_IN_BLOCKS = arguments.styles_in_blocks
+
+    sync_reading_times()
 
     if OUT.exists():
         shutil.rmtree(OUT)

@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Onest:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=68" />
+    <link rel="stylesheet" href="styles.css?v=70" />
   </head>
   <body>
     <header class="site-header">
@@ -127,12 +127,15 @@
 
               <div class="article-meta">
                 <div class="article-author">
-                  <!-- Когда клиент передаст фото эксперта, замените инициалы на:
-                       <picture><source srcset="assets/egor-eremeycev.webp" type="image/webp" /><img src="assets/egor-eremeycev.jpg" width="64" height="64" alt="Егор Еремейцев, директор Fulfil.pro" /></picture> -->
-                  <a class="article-author__ava" href="egor-eremeycev.html" aria-label="Егор Еремейцев">ЕЕ</a>
+                  <a class="article-author__ava" href="egor-eremeycev.html" aria-label="Егор Еремейцев">
+                    <picture>
+                      <source srcset="assets/egor-eremeycev.webp" type="image/webp" />
+                      <img src="assets/egor-eremeycev.jpg" width="64" height="64" alt="Егор Еремейцев, владелец и директор Fulfil.pro" />
+                    </picture>
+                  </a>
                   <div class="article-author__info">
                     <a class="article-author__name" href="egor-eremeycev.html">Егор Еремейцев</a>
-                    <div class="article-author__role">Директор Fulfil.pro, 8 лет в фулфилменте</div>
+                    <div class="article-author__role">Владелец и директор Fulfil.pro, в фулфилменте с 2020 года</div>
                   </div>
                 </div>
                 <div class="article-dates">
@@ -147,7 +150,7 @@
                   </span>
                   <span class="article-dates__item">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
-                    <span data-reading-time>7 минут чтения</span>
+                    <span data-reading-time>4 минуты чтения</span>
                   </span>
                 </div>
               </div>
@@ -298,7 +301,7 @@
 
                 <blockquote class="article-quote">
                   Главное в FBS — не разовая скорость сборки, а предсказуемый ритм: заказы должны уходить в отгрузку в одно и то же окно каждый день, без провалов на пиках спроса.
-                  <footer>Егор Еремейцев, директор Fulfil.pro</footer>
+                  <footer>Егор Еремейцев, владелец и директор Fulfil.pro</footer>
                 </blockquote>
 
                 <h2 id="oshibki">Ошибки, из-за которых срываются отгрузки</h2>
@@ -356,13 +359,17 @@
               </div>
 
               <div class="about-author" aria-label="Об авторе статьи">
-                <!-- Заменить монограмму на <img src="assets/egor-eremeycev.jpg" width="96" height="96" alt="Егор Еремейцев, директор Fulfil.pro" loading="lazy" decoding="async" /> после передачи фото клиентом -->
-                <a class="about-author__photo" href="egor-eremeycev.html" aria-label="Егор Еремейцев">ЕЕ</a>
+                <a class="about-author__photo" href="egor-eremeycev.html" aria-label="Егор Еремейцев">
+                  <picture>
+                    <source srcset="assets/egor-eremeycev.webp" type="image/webp" />
+                    <img src="assets/egor-eremeycev.jpg" width="96" height="96" alt="Егор Еремейцев, владелец и директор Fulfil.pro" loading="lazy" decoding="async" />
+                  </picture>
+                </a>
                 <div class="about-author__body">
                   <div class="about-author__label">Об авторе</div>
                   <div class="about-author__name"><a href="egor-eremeycev.html">Егор Еремейцев</a></div>
-                  <div class="about-author__role">Директор Fulfil.pro</div>
-                  <p>Отвечает за операционную работу склада 4 600 квадратных метров в Москве и Московской области: приемку, маркировку, упаковку и отгрузки на Wildberries, Ozon и Яндекс Маркет. Работает с продавцами по моделям FBO и FBS с 2018 года.</p>
+                  <div class="about-author__role">Владелец и директор Fulfil.pro</div>
+                  <p>Отвечает за операционную работу складов площадью 4 600 квадратных метров в Москве и Московской области: приемку, маркировку, упаковку и отгрузки на Wildberries, Ozon и Яндекс Маркет. В фулфилменте с 2020 года.</p>
                   <div class="about-author__links">
                     <a href="egor-eremeycev.html">Страница эксперта</a>
                     <a href="egor-eremeycev.html#stati">Все статьи автора</a>
@@ -538,7 +545,8 @@
               "@type": "Person",
               "@id": "https://fulfil.pro/about/egor-eremeycev/#person",
               "name": "Егор Еремейцев",
-              "jobTitle": "Директор",
+              "jobTitle": "Владелец и директор",
+              "image": "https://fulfil.pro/assets/egor-eremeycev.jpg",
               "url": "https://fulfil.pro/about/egor-eremeycev/"
             },
             "publisher": { "@id": "https://fulfil.pro/#organization" }
@@ -600,7 +608,7 @@
       }
     </script>
 
-    <script src="forms.js?v=1"></script>
-    <script src="script.js?v=18"></script>
+    <script src="forms.js?v=2"></script>
+    <script src="script.js?v=19"></script>
   </body>
 </html>

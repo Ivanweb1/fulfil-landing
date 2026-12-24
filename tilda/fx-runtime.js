@@ -1066,19 +1066,46 @@
 
   /* --------------------------------------------------- маска телефона у нас */
 
-  // Оставляет 10 цифр национального номера. Ведущая семёрка — это наш префикс
-  // «+7», ведущая восьмёрка — привычная запись; и то и другое не часть номера.
-  function phoneDigits(raw) {
-    var digits = String(raw || '').replace(/\D/g, '');
-    while (digits.length > 10 && (digits.charAt(0) === '7' || digits.charAt(0) === '8')) {
-      digits = digits.slice(1);
+  // Оставляет 10 цифр национального номера. На +7 заменяется только первая
+  // ведущая 7 или 8 — первая цифра кода (800, 812 и т.д.) не теряется ни при
+  // наборе по цифрам, ни при вставке целиком.
+  function parsePhone(raw, isDeleting) {
+    var trimmed = String(raw || '').trim();
+    if (!trimmed) return { kind: 'empty', digits: '' };
+    if (trimmed === '+') return { kind: isDeleting ? 'empty' : 'plus', digits: '' };
+    var digits = trimmed.replace(/\D/g, '');
+    if (!digits) return { kind: 'empty', digits: '' };
+
+    if (trimmed.indexOf('+7') === 0) {
+      var rest = digits.slice(1);
+      if (trimmed.indexOf('+7 (') !== 0 && rest.length >= 11 && (rest.charAt(0) === '7' || rest.charAt(0) === '8')) {
+        rest = rest.slice(1);
+      }
+      if (!rest) return { kind: isDeleting ? 'empty' : 'prefix', digits: '' };
+      return { kind: 'number', digits: rest.slice(0, 10) };
     }
-    if (digits.charAt(0) === '7' || digits.charAt(0) === '8') digits = digits.slice(1);
-    return digits.slice(0, 10);
+
+    if (digits === '7' || digits === '8') {
+      return { kind: isDeleting ? 'empty' : 'prefix', digits: '' };
+    }
+
+    if (digits.length >= 11 && (digits.charAt(0) === '7' || digits.charAt(0) === '8')) {
+      return { kind: 'number', digits: digits.slice(1, 11) };
+    }
+
+    return { kind: 'number', digits: digits.slice(0, 10) };
   }
 
-  function renderPhone(digits) {
-    if (!digits) return '+7 ';
+  function phoneDigits(raw) {
+    return parsePhone(raw, false).digits;
+  }
+
+  function formatPhone(raw, isDeleting) {
+    var parsed = parsePhone(raw, isDeleting);
+    if (parsed.kind === 'empty') return '';
+    if (parsed.kind === 'plus') return '+';
+    if (parsed.kind === 'prefix') return '+7 ';
+    var digits = parsed.digits;
     var out = '+7 (' + digits.slice(0, 3);
     if (digits.length > 3) out += ') ' + digits.slice(3, 6);
     if (digits.length > 6) out += '-' + digits.slice(6, 8);
@@ -1095,15 +1122,11 @@
     document.addEventListener('input', function (event) {
       var field = event.target;
       if (!isOurPhoneField(field)) return;
-      field.value = renderPhone(phoneDigits(field.value));
+      var isDeleting = Boolean(event.inputType && event.inputType.indexOf('delete') === 0);
+      field.value = formatPhone(field.value, isDeleting);
       try {
         field.setSelectionRange(field.value.length, field.value.length);
       } catch (error) { /* у некоторых типов полей выделения нет */ }
-    }, true);
-
-    document.addEventListener('focusin', function (event) {
-      var field = event.target;
-      if (isOurPhoneField(field) && !field.value) field.value = '+7 ';
     }, true);
 
     // Пустое поле возвращаем в исходное состояние, чтобы был виден плейсхолдер

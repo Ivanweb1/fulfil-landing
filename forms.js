@@ -4,28 +4,65 @@
 
 const phonePattern = /^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/;
 
-function formatPhone(value) {
-  const digits = value.replace(/\D/g, '').replace(/^[78]/, '').slice(0, 10);
-  if (!digits) return '';
-  let result = '+7';
-  if (digits.length > 0) result += ` (${digits.slice(0, 3)}`;
+function parsePhone(raw, isDeleting = false) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return { kind: 'empty', digits: '' };
+  if (trimmed === '+') return { kind: isDeleting ? 'empty' : 'plus', digits: '' };
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return { kind: 'empty', digits: '' };
+
+  if (trimmed.startsWith('+7')) {
+    let rest = digits.slice(1);
+    if (!trimmed.startsWith('+7 (') && rest.length >= 11 && (rest[0] === '7' || rest[0] === '8')) {
+      rest = rest.slice(1);
+    }
+    if (!rest) return { kind: isDeleting ? 'empty' : 'prefix', digits: '' };
+    return { kind: 'number', digits: rest.slice(0, 10) };
+  }
+
+  if (digits === '7' || digits === '8') {
+    return { kind: isDeleting ? 'empty' : 'prefix', digits: '' };
+  }
+
+  if (digits.length >= 11 && (digits[0] === '7' || digits[0] === '8')) {
+    return { kind: 'number', digits: digits.slice(1, 11) };
+  }
+
+  return { kind: 'number', digits: digits.slice(0, 10) };
+}
+
+function formatPhone(value, isDeleting = false) {
+  const parsed = parsePhone(value, isDeleting);
+  if (parsed.kind === 'empty') return '';
+  if (parsed.kind === 'plus') return '+';
+  if (parsed.kind === 'prefix') return '+7 ';
+  const digits = parsed.digits;
+  let result = `+7 (${digits.slice(0, 3)}`;
   if (digits.length >= 4) result += `) ${digits.slice(3, 6)}`;
   if (digits.length >= 7) result += `-${digits.slice(6, 8)}`;
   if (digits.length >= 9) result += `-${digits.slice(8, 10)}`;
   return result;
 }
 
-function maskPhone(input) {
-  input.value = formatPhone(input.value);
+function maskPhone(input, isDeleting = false) {
+  input.value = formatPhone(input.value, isDeleting);
   window.requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
 }
 
 document.addEventListener('input', (event) => {
   const input = event.target;
-  if (input.matches('input[type="tel"], input[inputmode="tel"]')) maskPhone(input);
+  const isDeleting = Boolean(event.inputType && event.inputType.startsWith('delete'));
+  if (input.matches('input[type="tel"], input[inputmode="tel"]')) maskPhone(input, isDeleting);
   /* Подсказку убираем по вводу, а не по blur: иначе она исчезает в момент
      нажатия на кнопку, вёрстка подпрыгивает и клик не доходит до submit. */
   if (input.hasAttribute('aria-invalid')) setError(input, '');
+});
+
+document.addEventListener('focusout', (event) => {
+  const input = event.target;
+  if (input.matches('input[type="tel"], input[inputmode="tel"]') && !parsePhone(input.value).digits) {
+    input.value = '';
+  }
 });
 
 function setError(field, message) {

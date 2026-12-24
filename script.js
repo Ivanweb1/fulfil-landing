@@ -175,7 +175,10 @@ quizContent?.addEventListener('input', (event) => {
 
 function quizContactError(channel) {
   const value = quizContactValue.trim();
-  const digits = value.replace(/\D/g, '').replace(/^[78]/, '');
+  const rawDigits = value.replace(/\D/g, '');
+  const digits = value.startsWith('+7')
+    ? rawDigits.slice(1)
+    : (rawDigits.length >= 11 && /^[78]/.test(rawDigits) ? rawDigits.slice(1) : rawDigits);
   if (!value) return 'Укажите контакт для связи.';
   if (channel === 'Telegram') {
     if (!/^@[A-Za-z0-9_]{5,32}$/.test(value) && digits.length !== 10) return 'Укажите номер телефона или Telegram username в формате @username.';
@@ -250,7 +253,7 @@ const finalForm = document.querySelector('.final-form');
 if (!window.CUSTOM_FORM_HANDLER) finalForm?.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!finalForm.reportValidity()) return;
-  toast.textContent = 'Спасибо! Предложение будет готово в течение 1 часа.';
+  toast.textContent = finalForm.dataset.fxSuccess || 'Спасибо! Заявка принята — менеджер свяжется с вами.';
   toast.classList.add('is-visible');
   finalForm.reset();
   window.setTimeout(() => toast.classList.remove('is-visible'), 4200);
@@ -343,9 +346,25 @@ window.addEventListener('resize', () => {
 const callbackDialog = document.querySelector('.callback');
 const callbackPhonePattern = /^\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}$/;
 
-function callbackFormatPhone(value) {
-  const digits = value.replace(/\D/g, '').replace(/^[78]/, '').slice(0, 10);
-  if (!digits) return '';
+function callbackFormatPhone(value, isDeleting = false) {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return '';
+  if (trimmed === '+') return isDeleting ? '' : '+';
+  const rawDigits = trimmed.replace(/\D/g, '');
+  if (!rawDigits) return '';
+  let digits = rawDigits;
+  if (trimmed.startsWith('+7')) {
+    digits = rawDigits.slice(1);
+    if (!trimmed.startsWith('+7 (') && digits.length >= 11 && (digits[0] === '7' || digits[0] === '8')) {
+      digits = digits.slice(1);
+    }
+    if (!digits) return isDeleting ? '' : '+7 ';
+  } else if (rawDigits === '7' || rawDigits === '8') {
+    return isDeleting ? '' : '+7 ';
+  } else if (rawDigits.length >= 11 && (rawDigits[0] === '7' || rawDigits[0] === '8')) {
+    digits = rawDigits.slice(1);
+  }
+  digits = digits.slice(0, 10);
   let result = `+7 (${digits.slice(0, 3)}`;
   if (digits.length >= 4) result += `) ${digits.slice(3, 6)}`;
   if (digits.length >= 7) result += `-${digits.slice(6, 8)}`;
@@ -383,8 +402,9 @@ const callbackForm = callbackDialog?.querySelector('.callback__form');
 
 callbackForm?.addEventListener('input', (event) => {
   const field = event.target;
+  const isDeleting = Boolean(event.inputType && event.inputType.startsWith('delete'));
   /* Маску ставит forms.js, если он подключен; иначе — здесь */
-  if (field.type === 'tel' && typeof formatPhone !== 'function') field.value = callbackFormatPhone(field.value);
+  if (field.type === 'tel' && typeof formatPhone !== 'function') field.value = callbackFormatPhone(field.value, isDeleting);
   field.removeAttribute('aria-invalid');
 });
 
@@ -401,6 +421,8 @@ callbackForm?.addEventListener('submit', (event) => {
   }
   callbackForm.reset();
   callbackDialog.querySelector('.callback__step').hidden = true;
+  const doneTitle = callbackDialog.querySelector('.callback__done .callback__title');
+  if (doneTitle && callbackForm.dataset.fxSuccess) doneTitle.textContent = callbackForm.dataset.fxSuccess;
   callbackDialog.querySelector('.callback__done').hidden = false;
 });
 
