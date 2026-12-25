@@ -2526,3 +2526,8 @@ a.about-author__photo:hover { background: var(--blue); }
   .author-skills__list { grid-template-columns: 1fr; }
   .author-posts__more .button { width: 100%; }
 }
+@media (max-width: 400px) {
+  .author-stats li { padding: 0 10px; }
+  .author-stats li:nth-child(odd) { padding-left: 0; }
+  .author-stats strong { font-size: 20px; }
+}
